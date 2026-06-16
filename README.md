@@ -91,15 +91,78 @@ Phase 6: 打包输出     → 生成 SKILL.md / samples.md / system-prompt.md
 
 ### 1. 准备聊天记录导出文件
 
-你需要自行通过合法途径导出聊天记录，常见格式包括 JSON、HTML 等。JSON 常见结构如下：
+你需要自行通过合法途径导出聊天记录。本工具支持以下格式：
+
+#### 支持的格式
+
+| 格式 | 说明 | 处理方式 |
+|------|------|----------|
+| **JSON** | 最佳选择，直接可用 | `extract_messages.py` 直接处理 |
+| **HTML** | 部分导出工具生成的格式 | 用 `extract_multimodal.py` 转为 JSON |
+
+#### 如何获取聊天记录
+
+常见合法途径：
+
+- **微信电脑版**：登录微信 → 设置 → 文件管理 → 打开文件夹 → 找到 `Msg` 目录下的 `.db` 文件（需配合导出工具转为 JSON）
+- **第三方导出工具**：搜索"微信聊天记录导出 JSON"，有很多开源工具可以将微信数据库导出为 JSON 格式。导出时选择 JSON 格式即可。
+- **手动整理**：如果记录不多，可以直接复制粘贴到文本文件中。
+
+> **合规提示：** 请勿使用任何破解、解密或绕过平台安全措施的工具获取聊天记录。请确保你有权访问和使用这些聊天记录。
+
+#### JSON 结构要求
+
+`extract_messages.py` 支持多种 JSON 字段名，兼容市面上大多数导出工具的格式。核心字段：
 
 ```json
-{"messages": [{"sender": "xxx", "content": "消息内容", "timestamp": "..."}]}
+{
+  "messages": [
+    {
+      "sender": "张三",
+      "content": "消息内容",
+      "timestamp": "2025-01-01 12:00:00"
+    }
+  ]
+}
 ```
 
-如果是 HTML 导出文件，可用 `scripts/extract_multimodal.py` 预处理为消息 JSON。
+**支持的字段名映射**（不同导出工具可能使用不同字段名，本工具都能识别）：
 
-> **合规提示：** 请勿使用任何破解、解密或绕过平台安全措施的工具获取聊天记录。
+| 用途 | 支持的字段名 |
+|------|-------------|
+| 发送者 | `sender`、`from`、`talker`、`nickName`、`nickname`、`user` |
+| 消息内容 | `content`、`msg`、`text`、`message`、`strContent` |
+| 时间戳 | `timestamp`、`time`、`createTime`、`date`、`datetime` |
+
+只要你的 JSON 文件中包含以上任意一个字段名，本工具都能正确识别。
+
+#### 文件组织方式
+
+```
+聊天记录/
+├── group_chat1.json      # 群聊记录
+├── group_chat2.json      # 另一个群聊
+├── private_chat.json     # 私聊记录
+└── ...
+```
+
+将所有 JSON 文件放在同一个目录下，然后运行：
+
+```bash
+python scripts/extract_messages.py ./聊天记录/ "张三"
+```
+
+脚本会自动遍历目录下所有 JSON 文件，提取出所有来自"张三"的消息。
+
+#### HTML 格式处理
+
+如果你的聊天记录是 HTML 格式，先用 `extract_multimodal.py` 转换为 JSON：
+
+```bash
+python scripts/extract_multimodal.py ./聊天记录/ "张三" -o messages.json
+```
+
+然后再用 `extract_messages.py` 提取目标人物的消息。
 
 ### 2. 提取目标人物消息
 

@@ -3,8 +3,16 @@
 
 用法: python extract_messages.py <目录路径> "<人物名字>"
 
-支持的 JSON 结构:
+支持的 JSON 结构（兼容多种导出工具的字段名）:
+
   {"messages": [{"sender": "xxx", "content": "yyy", "timestamp": "zzz"}]}
+
+  字段名映射:
+    发送者: sender / from / talker / nickName / nickname / user
+    内容:   content / msg / text / message / strContent
+    时间:   timestamp / time / createTime / date / datetime
+
+  只要你的 JSON 文件中包含以上任意一个字段名，本工具都能正确识别。
 
 合规提示：本脚本仅处理用户已合法拥有的聊天记录导出文件，不提供任何平台
 数据破解、解密或绕过安全措施的功能。
